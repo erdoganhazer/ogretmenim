@@ -143,3 +143,8 @@
   bildiriyor. Renkler: tarayıcının otomatik koyu modu sayfayı ayrıca karartıyordu.
 - Düzeltme: `viewport-fit=cover` kaldırıldı (sayfa sistem çubuklarının arasında kalır); `<meta name="color-scheme" content="dark">` ve
   `:root { color-scheme: dark }` (tarayıcı sayfayı karartmaz); `.rozet:empty` gizli. 360×800'de denendi.
+
+## 27.11.2026 — Sınav türleri: dinleme ve konuşma
+- `SINAV_TURLERI` (kayitlar.js) ve motordaki `SINAV_TUR_ADLARI` (cekirdek.js) listelerine `dinleme`, `konusma` eklendi. Motor tanımadığı türü
+  "yazılı"ya çevirdiği için ikisi birlikte. Web'e özgü ek: eski Python motoruyla karşılaştırma testinde bu türler yoktur.
+- Dersler kartında tür başına ortalama (Yazılı / Dinleme / Konuşma) ve tabloda tür adı görünüyor. Yazılı hazırlık yalnız "yazılı" sınavlara bağlı kalır.

@@ -62,7 +62,7 @@ const Cekirdek = (() => {
   const sirala = (l, f = x => x, ters = false) => l.map((x, i) => [x, i, f(x)]).sort((a, b) => (ters ? -kiyas(a[2], b[2]) : kiyas(a[2], b[2])) || a[1] - b[1]).map(x => x[0]);
   const TARIH_DESENI = /^\d{4}-\d{2}-\d{2}$/, KIMLIK_DESENI = /^[0-9a-f]{32}$/, SAAT_DESENI = /^([01]\d|2[0-3]):[0-5]\d$/, RENK_DESENI = /^#[0-9A-Fa-f]{6}$/;
   const ETKINLIK_TURLERI = new Set(["sinav", "etut", "etkinlik"]);
-  const SINAV_TUR_ADLARI = { yazili: "yazılı", performans: "performans", proje: "proje", quiz: "quiz" };
+  const SINAV_TUR_ADLARI = { yazili: "yazılı", dinleme: "dinleme", konusma: "konuşma", performans: "performans", proje: "proje", quiz: "quiz" };   // dinleme/konuşma: web eki (27.11.2026)
   const GUN_ADLARI = ["", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
   const KOLEKSIYONLAR = ["dersler", "odevler", "etkinlikler", "baglantilar", "uniteler", "konular", "notlar", "cep_notlari", "mesajlar",
     "muzikler", "kelime_defterleri", "kelimeler", "ders_notlari"];

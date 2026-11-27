@@ -7,7 +7,7 @@ const KAYIT_TURLERI = {
   etut:     { ad: "Etüt / Ek ders", kisa: "Etüt", koleksiyon: "etkinlikler" },
   etkinlik: { ad: "Etkinlik", koleksiyon: "etkinlikler" },
 };
-const SINAV_TURLERI = { yazili: "Yazılı", performans: "Performans", proje: "Proje", quiz: "Quiz" };
+const SINAV_TURLERI = { yazili: "Yazılı", dinleme: "Dinleme", konusma: "Konuşma", performans: "Performans", proje: "Proje", quiz: "Quiz" };
 
 /* ---------- Tarih yardımcıları ---------- */
 function tarihStr(t) {
