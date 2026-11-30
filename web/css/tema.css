@@ -2266,3 +2266,11 @@ body:not(.veli-modu) .yalniz-veli { display: none !important; }
 
 /* İçi boş rozet görünmesin (ör. ders programı yokken "Dersler" başlığındaki tarih) */
 .rozet:empty { display: none; }
+
+/* Haftalık plan: "Boş gün" düğmesi (günü planın dışında bırakır) */
+.hp-bos-dugme { margin-top: auto; align-self: stretch; border: 1px dashed var(--cizgi); background: transparent; color: var(--yazi-soluk);
+  border-radius: var(--yaricap-k); padding: 5px 8px; font-size: 12.5px; font-weight: 700; }
+.hp-bos-dugme:hover { border-color: var(--vurgu); color: var(--yazi); }
+.hp-bos-dugme.acik { border-style: solid; border-color: var(--vurgu); color: var(--vurgu); }
+.oz-hg.bos-gun, .hp-gun.ozel:has(.hp-bos-dugme.acik) { opacity: .75; }
+.oz-hg .hp-bos-dugme { margin-top: 4px; }

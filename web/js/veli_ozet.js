@@ -141,9 +141,10 @@ function ozGorevlerCiz(plan) {
   hafta.innerHTML = `<div class="oz-hafta-gunler">${plan.gunler.slice(1, bitis).map((g, i) => {
     const teslim = acik.filter(o => o.teslim === g.tarih);
     const isler = (g.gorevler || []).map(t => { const d = ders(t.ders_id); return `<li style="--r:${esc(d.renk)}"><b>${esc(d.ad)}</b> ${esc(t.parca)}</li>`; });
-    return `<div class="oz-hg${g.ozel ? " ozel" : ""}"><div class="oz-hg-ad"><b>${i === 0 ? "Yarın" : esc(g.gun)}</b><small>${strTarih(g.tarih).getDate()} ${AYLAR[strTarih(g.tarih).getMonth()]}</small></div>
-      <ul>${isler.join("") || `<li class="oz-hg-bos">Serbest 🎈</li>`}</ul>
-      ${teslim.length ? `<div class="oz-hg-teslim">📦 Teslim: ${teslim.map(o => esc(ders(o.ders_id).ad)).join(", ")}</div>` : ""}</div>`;
+    return `<div class="oz-hg${g.ozel ? " ozel" : ""}${bosGunMu(g) ? " bos-gun" : ""}"><div class="oz-hg-ad"><b>${i === 0 ? "Yarın" : esc(g.gun)}</b><small>${strTarih(g.tarih).getDate()} ${AYLAR[strTarih(g.tarih).getMonth()]}</small></div>
+      <ul>${isler.join("") || `<li class="oz-hg-bos">${bosGunMu(g) ? "🚫 Boş gün" : "Serbest 🎈"}</li>`}</ul>
+      ${teslim.length ? `<div class="oz-hg-teslim">📦 Teslim: ${teslim.map(o => esc(ders(o.ders_id).ad)).join(", ")}</div>` : ""}
+      ${bosGunDugmesi(g)}</div>`;
   }).join("")}</div>${planTamamiDugmesi(plan.gunler, 7, son, !!VO.tamami, "veli")}`;
   const bas = hafta.closest(".panel") && hafta.closest(".panel").querySelector(".panel-baslik");
   if (bas) bas.textContent = VO.tamami && son >= 7 ? "📅 Planın tamamı" : "📅 Haftanın görevleri";

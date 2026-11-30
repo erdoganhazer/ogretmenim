@@ -108,6 +108,22 @@ function planTamamiDugmesi(gunler, ilk, son, acikMi, veri) {
     : `📅 Planın tamamı: ${kalan} gün daha (${t.getDate()} ${AYLAR[t.getMonth()]} tarihine kadar) ▾`}</button>`;
 }
 
+/* "Boş gün": günü planın dışında bırakır (o güne çalışma süresi 0 → işler başka günlere dağılır). Teslimi o gün olan iş yine kalabilir. */
+const bosGunMu = g => !!(g && g.ozel && Number(g.ozel.dk) === 0);
+const bosGunDugmesi = g => `<button type="button" class="hp-bos-dugme${bosGunMu(g) ? " acik" : ""}" data-bos-gun="${esc(g.tarih)}" data-bos="${bosGunMu(g) ? 1 : 0}"
+  title="${bosGunMu(g) ? "Bu günü yeniden plana kat" : "Bu günü planın dışında bırak; işler başka günlere dağılsın"}">${bosGunMu(g) ? "↩ Planı geri aç" : "🚫 Boş gün"}</button>`;
+async function bosGunDegistir(tarih, bosMu) {
+  try {
+    if (bosMu) await api("POST", "plan/islem", { tur: "ozel_gun", tarih, sil: true });
+    else await api("POST", "plan/islem", { tur: "ozel_gun", tarih, dk: 0, not: "Boş gün" });
+    try { durum.veri = await api("GET", "veri"); } catch (_) { /* sonra */ }
+    const t = strTarih(tarih), ad = `${t.getDate()} ${AYLAR[t.getMonth()]} ${GUNLER[t.getDay()]}`;
+    bildir(bosMu ? `${ad} yeniden planda` : `${ad} boş gün: işler başka günlere dağıtıldı`);
+    if (veliAktif() && typeof veliOzetCiz === "function" && $("#sayfa-ozet").classList.contains("aktif")) await veliOzetCiz();
+    else if (typeof planYukle === "function") await planYukle();
+  } catch (h) { bildir(h.message, true); }
+}
+
 /* ---------- 0.21: Haftalık planım (sayfanın altında, günler yan yana) + Planı yenile ---------- */
 function haftalikPlanCiz() {
   const kap = $("#pl-haftalik");
@@ -130,9 +146,10 @@ function haftalikPlanCiz() {
       if (i === 0) bitenler.forEach(c => { const o = aktifOdevler().find(x => x.id === c.odev_id) || {}; isler.unshift(satirHtml(o.ders_id, c.durum === "bitti" ? "yaptın ✓" : "biraz yaptın ◐", " yapildi")); });
       return `<div class="hp-gun${i === 0 ? " bugun" : ""}${g.ozel ? " ozel" : ""}">
         <div class="hp-gun-ad"><b>${esc(ad)}</b><small>${strTarih(g.tarih).getDate()} ${AYLAR[strTarih(g.tarih).getMonth()]}</small></div>
-        ${g.ozel && g.ozel.not ? `<div class="hp-ozel">★ ${esc(g.ozel.not)}</div>` : ""}
-        <ul>${isler.join("") || `<li class="hp-bos">Serbest 🎈</li>`}</ul>
+        ${g.ozel && g.ozel.not && !bosGunMu(g) ? `<div class="hp-ozel">★ ${esc(g.ozel.not)}</div>` : ""}
+        <ul>${isler.join("") || `<li class="hp-bos">${bosGunMu(g) ? "🚫 Boş gün" : "Serbest 🎈"}</li>`}</ul>
         ${teslim.length ? `<div class="hp-teslim">📦 Teslim: ${teslim.map(o => esc((dersBul(o.ders_id) || {}).kisa || dersAdiBul(o.ders_id))).join(", ")}</div>` : ""}
+        ${bosGunDugmesi(g)}
       </div>`;
     }).join("")}</div>
     ${planTamamiDugmesi(plan.veri.gunler, 7, son, !!plan.tamami, "ogrenci")}`;
@@ -698,6 +715,8 @@ function planOlaylariniKur() {
   document.addEventListener("click", e => {
     const b = e.target.closest('[data-plan-tamami="ogrenci"]');
     if (b) { plan.tamami = !plan.tamami; haftalikPlanCiz(); }
+    const bg = e.target.closest("[data-bos-gun]");
+    if (bg) { bg.disabled = true; bosGunDegistir(bg.dataset.bosGun, bg.dataset.bos === "1"); }
   });
   $("#pl-sekmeler").addEventListener("click", e => { const b = e.target.closest("[data-sekme]"); if (b) { plan.sekme = b.dataset.sekme; sagCiz(); } });
   $("#pl-sekme-ic").addEventListener("change", async e => {

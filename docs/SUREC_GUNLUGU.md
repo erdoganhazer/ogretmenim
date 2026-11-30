@@ -148,3 +148,8 @@
 - `SINAV_TURLERI` (kayitlar.js) ve motordaki `SINAV_TUR_ADLARI` (cekirdek.js) listelerine `dinleme`, `konusma` eklendi. Motor tanımadığı türü
   "yazılı"ya çevirdiği için ikisi birlikte. Web'e özgü ek: eski Python motoruyla karşılaştırma testinde bu türler yoktur.
 - Dersler kartında tür başına ortalama (Yazılı / Dinleme / Konuşma) ve tabloda tür adı görünüyor. Yazılı hazırlık yalnız "yazılı" sınavlara bağlı kalır.
+
+## 30.11.2026 — Haftalık planda "🚫 Boş gün" düğmesi
+- Haftalık plan kartlarının (öğrenci: Haftalık planım, veli: Özet › Haftanın görevleri) altında "🚫 Boş gün" düğmesi. Basınca o güne
+  `ozel_gun` kaydı yazılır (`dk: 0`, not "Boş gün"); planlayıcı o güne iş koymaz, işler başka günlere dağılır. "↩ Planı geri aç" kaydı siler.
+- Teslimi tam o gün olan ödev "📦 Teslim" olarak kartta görünmeye devam eder (teslim tarihi değişmez).
