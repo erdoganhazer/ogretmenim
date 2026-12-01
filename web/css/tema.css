@@ -2274,3 +2274,5 @@ body:not(.veli-modu) .yalniz-veli { display: none !important; }
 .hp-bos-dugme.acik { border-style: solid; border-color: var(--vurgu); color: var(--vurgu); }
 .oz-hg.bos-gun, .hp-gun.ozel:has(.hp-bos-dugme.acik) { opacity: .75; }
 .oz-hg .hp-bos-dugme { margin-top: 4px; }
+.pl-ilerleme:has(.pl-zaman-az) { flex-wrap: wrap; }
+.pl-zaman-az { flex-basis: 100%; white-space: normal; color: #e0b340; font-size: 12.5px; }

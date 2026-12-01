@@ -7,15 +7,25 @@
 const VO = { bilinen: new Set(), son: null };
 
 /* Uyarıları hesapla: bildirim betiğiyle aynı kurallar */
+/* Bugünkü ilerleme — öğrencinin ekranındaki "x / y bitti" ile aynı hesap (plan.js ilerlemeCiz):
+   bugün bitirdiği farklı ödevler / (bunlar + bugün listesinde kalanlar) */
+function bugunIlerleme(plan) {
+  if (!plan || !plan.gunler || !plan.gunler.length) return { biten: 0, toplam: 0, oran: null };
+  const biten = new Set((plan.bugun_yapilanlar || []).filter(c => c.durum === "bitti").map(c => c.odev_id)).size;
+  const toplam = biten + (plan.gunler[0].gorevler || []).length;
+  return { biten, toplam, oran: toplam ? Math.round(100 * biten / toplam) : null };
+}
+
 function veliUyarilari(plan) {
   const bugun = tarihStr(new Date()), yarin = tarihStr(gunEkle(new Date(), 1)), ad = (durum.veri.profil.ogrenci_adi || "Öğrenci").trim();
   const odevler = aktifOdevler(), u = [];
   const gunO = ((plan && plan.ozet && plan.ozet.gunler) || []).find(g => g.tarih === bugun);
   const saat = new Date().getHours();
   const yaklasan = odevler.some(o => !o.bitti && o.teslim <= tarihStr(gunEkle(new Date(), 2)));
-  if (gunO && gunO.planlanan > 0 && saat >= 17 && gunO.yapilan < gunO.planlanan * 0.9) {
+  const il = bugunIlerleme(plan);
+  if (il.toplam > 0 && saat >= 17 && il.biten < il.toplam) {
     const kalan = ((plan.gunler && plan.gunler[0] && plan.gunler[0].gorevler) || []).map(g => dersAdiBul((odevler.find(o => o.id === g.odev_id) || {}).ders_id));
-    u.push({ anahtar: `plan:${bugun}`, tur: "uyari", metin: `${ad}: bugünkü planın %${Math.round(100 * gunO.yapilan / gunO.planlanan)} kadarı yapıldı`,
+    u.push({ anahtar: `plan:${bugun}`, tur: "uyari", metin: `${ad}: bugünkü ${il.toplam} işin ${il.biten} tanesi bitti`,
       alt: kalan.length ? "Kalan: " + [...new Set(kalan)].join(", ") : "" });
   } else if (saat >= 17 && !(gunO && (gunO.biten || gunO.yarim)) && yaklasan) {
     u.push({ anahtar: `plan:${bugun}`, tur: "uyari", metin: `${ad} bugün hiç çalışma işaretlemedi`, alt: "Teslimi yaklaşan ödev var" });
@@ -61,12 +71,12 @@ async function veliOzetCiz() {
   const gunO = ((plan && plan.ozet && plan.ozet.gunler) || []).find(g => g.tarih === bugun) || {};
   const geciken = aktifOdevler().filter(o => !o.bitti && o.teslim < bugun).length;
   const acik = aktifOdevler().filter(o => !o.bitti && o.teslim >= bugun).length;
-  const oran = gunO.planlanan ? Math.min(100, Math.round(100 * (gunO.yapilan || 0) / gunO.planlanan)) : null;
+  const il = bugunIlerleme(plan), oran = il.oran;
   const renk = geciken ? "kirmizi" : oran !== null && oran < 50 && new Date().getHours() >= 17 ? "sari" : "yesil";
   const cumle = geciken ? `${geciken} ödevin teslimi geçti.` : oran === null ? (gunO.biten ? "Bugün çalıştı." : "Bugün henüz çalışma işaretlenmedi.")
-    : oran >= 90 ? "Bugünkü plan bitti 👏" : oran === 0 ? "Bugünkü plana henüz başlanmadı." : `Bugünkü plan: %${oran} yapıldı.`;
+    : oran >= 100 ? "Bugünkü plan bitti 👏" : oran === 0 ? "Bugünkü plana henüz başlanmadı." : `Bugünkü plan: ${il.toplam} işin ${il.biten} tanesi bitti.`;
   $("#oz-durum").innerHTML = `<div class="oz-serit ${renk}"><span class="oz-isik"></span><b>${esc(cumle)}</b>
-    <span class="oz-sayilar"><span><b>${gunO.biten || 0}</b> iş bitti</span><span><b>${acik}</b> açık ödev</span>${gunO.zor ? `<span><b>${gunO.zor}</b> kez zorlandı</span>` : ""}</span></div>`;
+    <span class="oz-sayilar"><span><b>${il.toplam ? il.biten : (gunO.biten || 0)}</b> iş bitti</span><span><b>${acik}</b> açık ödev</span>${gunO.zor ? `<span><b>${gunO.zor}</b> kez zorlandı</span>` : ""}</span></div>`;
 
   /* Senden beklenenler */
   const uyarilar = uyarilariGrupla(veliUyarilari(plan).filter(u => !VO.bilinen.has(u.anahtar)));
@@ -129,10 +139,11 @@ function ozGorevlerCiz(plan) {
   const sabitBitti = new Set(((plan.gun_bilgisi || {})[bugun] || {}).sabit || []);
   for (const s of g0.sabitler || []) (sabitBitti.has(s.id) ? tamam : eksik).push(satir(sabitBitti.has(s.id) ? "tamam" : "eksik", { ad: "Her gün", renk: "var(--vurgu)" }, s.ad));
   // bugün teslimi olup yukarıda görünmeyen ödevler
-  for (const o of odevler.filter(o => o.teslim === bugun && !gosterilen.has(o.id)))
-    (o.bitti ? tamam : eksik).push(satir(o.bitti ? "tamam" : "eksik", ders(o.ders_id), o.baslik || "ödev", "📦 bugün teslim"));
-  const top = tamam.length + eksik.length;
-  $("#oz-gorev-sayac").textContent = top ? `${tamam.length}/${top} tamam` : "";
+  // (daha önceki bir gün bitirilmiş olanlar bugünün işi değil: listeye ve sayaca girmez)
+  for (const o of odevler.filter(o => o.teslim === bugun && !o.bitti && !gosterilen.has(o.id)))
+    eksik.push(satir("eksik", ders(o.ders_id), o.baslik || "ödev", "📦 bugün teslim"));
+  const top = tamam.length + eksik.length, il = bugunIlerleme(plan);
+  $("#oz-gorev-sayac").textContent = il.toplam ? `${il.biten}/${il.toplam} iş bitti` : "";
   kap.innerHTML = top ? `<div class="oz-gorev-cubuk"><i style="width:${Math.round(100 * tamam.length / top)}%"></i></div>
       <ul class="oz-cl-liste">${eksik.join("")}${tamam.join("")}</ul>` : `<p class="oz-bos">Bugün için görev yok 🎈</p>`;
   // haftanın görevleri: yarından 6 gün; plan daha uzunsa "Planın tamamı" ile hepsi

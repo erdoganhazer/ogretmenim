@@ -180,11 +180,15 @@ const Planlayici = (() => {
       const ozel = ozelGunler[d];
       const pen = gunPenceresi(d, ayar, program, ozel, etkinlikler);
       let bas = pen.bas;
-      if (d === bugun) bas = Math.max(bas, Math.ceil(simdiDk / 5.0) * 5);
-      const bos = bosSure(pen, bas);
+      /* Bugün: saat ilerledikçe listedeki işler yarına kaymasın. "En geç" saatine kadar kapasite günün tamamından hesaplanır;
+         kalan süre yetmezse "zaman_az" uyarısı verilir. "En geç" geçtiyse gün kapanır, kalanlar sonraki günlere dağılır. (Web'e özgü.) */
+      const simdiBas = d === bugun ? Math.max(bas, Math.ceil(simdiDk / 5.0) * 5) : bas;
+      const kalanZaman = bosSure(pen, simdiBas);
+      const bos = (d === bugun && simdiBas >= pen.bitis) ? 0 : bosSure(pen, bas);
+      if (d === bugun) bas = simdiBas;
       let kap = Math.max(0, Math.min(pen.butce, bos));
       if (d === bugun) kap = Math.max(0, kap - bugunYapilan.reduce((t, c) => t + parseInt(c.dk_plan || 0, 10), 0));
-      gunler.push({ tarih: d, pencere: pen, bas, kapasite: kap, kalan: kap, atamalar: [] });
+      gunler.push({ tarih: d, pencere: pen, bas, kapasite: kap, kalan: kap, atamalar: [], kalan_zaman: kalanZaman });
     }
     const zorunlu = (g, d) => d >= g.son;
 
@@ -318,6 +322,7 @@ const Planlayici = (() => {
     for (const gun of gunler) {
       const d = gun.tarih, toplam = gun.atamalar.reduce((t, a) => t + a.dk, 0), asim = Math.max(0, toplam - gun.kapasite);
       if (asim >= 10) uyarilar.push({ tur: "yogun_gun", tarih: d, dk: asim });
+      if (d === bugun && gun.bas < gun.pencere.bitis && toplam > 0 && toplam - gun.kalan_zaman >= 10) uyarilar.push({ tur: "zaman_az", tarih: d, dk: toplam - gun.kalan_zaman, en_gec: saat(gun.pencere.bitis) });
       const sabitler = (ayar.sabitler || []).filter(s => (s.gunler || []).includes(jsGun(d))).map(s => ({ id: s.id ?? null, ad: s.ad ?? null, dk: s.dk ?? null }));
       const ozel = ozelGunler[d];
       ciktiGunler.push({

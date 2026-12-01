@@ -153,3 +153,10 @@
 - Haftalık plan kartlarının (öğrenci: Haftalık planım, veli: Özet › Haftanın görevleri) altında "🚫 Boş gün" düğmesi. Basınca o güne
   `ozel_gun` kaydı yazılır (`dk: 0`, not "Boş gün"); planlayıcı o güne iş koymaz, işler başka günlere dağılır. "↩ Planı geri aç" kaydı siler.
 - Teslimi tam o gün olan ödev "📦 Teslim" olarak kartta görünmeye devam eder (teslim tarihi değişmez).
+
+## 01.12.2026 — Bugünün listesi saat ilerledikçe kaymaz; veli ve öğrenci aynı sayıyı görür
+- Planlayıcı (web'e özgü, eski Python motorundan ayrılır): bugünün kapasitesi "en geç" saatine kadar günün tamamından hesaplanır;
+  böylece listede olan iş akşam saat ilerledikçe kendiliğinden yarına atlamaz. Kalan süre yetmeyecekse `zaman_az` uyarısı
+  ("⏰ 21:00'e kadar hepsine yetişmeyebilir") öğrencinin ilerleme satırında ve plan özetinde görünür. "En geç" geçince gün kapanır.
+- Veli Özet şeridi ve "Bugünün görevleri" sayacı öğrencinin "x / y bitti" hesabını kullanır (bugün bitenler / bunlar + kalanlar).
+  Teslimi bugün olup daha önceki bir gün bitirilmiş ödev bugünün listesine ve sayacına girmez.

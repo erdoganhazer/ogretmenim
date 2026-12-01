@@ -76,7 +76,12 @@ function ilerlemeCiz() {
   const biten = new Set(bugunBitenler().filter(c => c.durum === "bitti").map(c => c.odev_id)).size;
   const kalan = siradakiler().length, toplam = biten + kalan;
   $("#pl-ilerleme").innerHTML = toplam ? `${Array.from({ length: Math.min(toplam, 8) }, (_, i) =>
-    `<i class="${i < biten ? "d" : i === biten ? "s" : ""}"></i>`).join("")}<span>${biten} / ${toplam} bitti</span>` : "";
+    `<i class="${i < biten ? "d" : i === biten ? "s" : ""}"></i>`).join("")}<span>${biten} / ${toplam} bitti</span>${zamanAzYazisi(plan.veri)}` : "";
+}
+/* Bugünkü liste saat ilerledikçe kısalmaz; kalan süre yetmeyecekse nazik bir uyarı (planlayıcı: "zaman_az") */
+function zamanAzYazisi(p) {
+  const u = ((p && p.uyarilar) || []).find(x => x.tur === "zaman_az");
+  return u ? `<small class="pl-zaman-az">⏰ ${esc(u.en_gec)}'e kadar hepsine yetişmeyebilir (~${u.dk} dk fazla). Yetişmeyen yarına kalır.</small>` : "";
 }
 
 /* ---------- Çizim ---------- */
@@ -624,6 +629,7 @@ async function planVeliCiz() {
     .map(z => `<li>${esc(gunuYaz(z.tarih).split(" ").slice(0, 2).join(" "))} · <b>${esc(dersAdiBul(z.ders_id))}</b> ${YER[z.yer] || ""}</li>`).join("");
   const uyarilar = p.uyarilar.map(u => {
     const o = aktifOdevler().find(x => x.id === u.odev_id);
+    if (u.tur === "zaman_az") return `<li>Bugün: ${esc(u.en_gec)}'e kadar ~${u.dk} dk yetişmeyebilir</li>`;
     if (u.tur === "yogun_gun") return `<li>${esc(gunuYaz(u.tarih))}: bütçenin ${u.dk} dk üstünde iş var</li>`;
     if (u.tur === "gecikti") return `<li><b>${esc(dersAdiBul(o && o.ders_id))}</b> ödevi gecikti (teslim ${esc(gunuYaz(u.teslim))})</li>`;
     return `<li><b>${esc(dersAdiBul(o && o.ders_id))}</b>: ${u.dk} dk planlanamadı</li>`;
